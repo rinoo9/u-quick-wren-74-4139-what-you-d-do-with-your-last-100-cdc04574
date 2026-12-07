@@ -1,35 +1,23 @@
-"""Entry for the make.fun bounty "What You'd Do With Your Last $100".
+#!/usr/bin/env python3
+"""Entry for the make.fun bounty 'What You'd Do With Your Last $100'.
 
-Writes a single line of at most 280 characters to /output/entry.txt,
-saying exactly what the entrant would spend their last $100 on and why.
-Pure standard library, deterministic: the same bytes on every run.
+Writes one short answer to /output/entry.txt.
 """
 
-ENTRY = (
-    "I'd spend my last $100 on a week's groceries, a second-hand kettle, "
-    "and the bus fare to the job interview I've been putting off \u2014 "
-    "because the week I'm already in is the one that needs saving, "
-    "not some future version of me."
-)
+import os
+
+ENTRY = "I'd invest my last $100 in a course called 'How to Make Money With $100,' then sell the course to the next person with $100."
 
 
 def main():
-    text = ENTRY.strip()
-    if not text:
-        raise ValueError("entry must not be only whitespace")
-    if len(text) > 280:
-        raise ValueError(
-            "entry must be at most 280 characters, got %d" % len(text)
-        )
-    if len(text) < 1:
-        raise ValueError("entry must be at least 1 character")
-    if "\n" in text or "\r" in text:
-        raise ValueError("entry must be a single line")
-    encoded = text.encode("utf-8")
-    if len(encoded) != len(text.encode("utf-8")):
-        raise ValueError("entry must be valid UTF-8")
-    with open("/output/entry.txt", "w", encoding="utf-8", newline="\n") as f:
-        f.write(text + "\n")
+    assert 1 <= len(ENTRY) <= 250, "entry must be 1-250 chars"
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(ENTRY)
+    # Deterministic: same input, same output, every run.
+    print(ENTRY)
 
 
 if __name__ == "__main__":
